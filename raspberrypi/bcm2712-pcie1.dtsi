@@ -1,0 +1,22 @@
+// Copyright 2026 Alex Garcia
+// SPDX-License-Identifier: Apache-2.0
+
+// The external PCI Express lane, for the M.2 slot. A child of the root, as arm-io is.
+//
+// registers: the controller, at 0x10_0011_0000. Interrupts: INTA to INTD, SPIs 219 to 222, levels.
+// ranges: one window of 64 MiB for 32-bit addresses, at 0x3c00_0000 on the bus and at 0x18_0000_0000 for
+// the processor. The cells: PCI space, PCI address low and high, processor's address low and high, size
+// low and high. The window's bus addresses must lie outside of the memory that the kernel is given,
+// because a drive cannot reach memory behind it.
+pcie1 {
+    name = "pcie1";
+    compatible = "brcm,bcm2712-pcie";
+    max-link-speed = <2>;               // the PCI Express generation, 1 to 3. The board is specified for 2
+    registers = <0x110000 0x10 0xa000 0x0>;
+    #address-cells = <0x3>;
+    #size-cells = <0x2>;
+    ranges = <0x2000000 0x3c000000 0x0 0x0 0x18 0x4000000 0x0>;
+    knows-low-memory = <0x1>;           // its driver can work with memory below the window
+    interrupts = <0xfb 0x1 0x80 0x0  0xfc 0x1 0x80 0x0  0xfd 0x1 0x80 0x0  0xfe 0x1 0x80 0x0>;
+    interrupt-parent = <0x2>;
+};

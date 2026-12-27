@@ -1,0 +1,91 @@
+// Copyright 2026 Alex Garcia
+// SPDX-License-Identifier: Apache-2.0
+
+// The four Cortex-A76 cores of the BCM2712.
+//
+// psci-entry-addr: the physical address of code that the loader leaves outside of the kernel's memory.
+// PSCI enters it at EL2 with the MMU off, and x0 holds the address to go on to at EL1h.
+//
+// timebase-frequency: the loader sets the system counter to 24 MHz, as on Apple silicon. The chip starts
+// with 54 MHz, but Apple's Swift runtime counts on 24, and Task.sleep returns at once with anything else.
+cpus {
+    name = "cpus";
+    p-core-count = <0x4>;               // System Information counts the cores with these two
+    e-core-count = <0x0>;
+
+    cpu0 {
+        name = "cpu0";
+        device_type = "cpu";
+        compatible = "brcm,bcm2712-cpu";
+        state = "running";
+        reg = <0x0>;
+        enable-method = "psci";
+        psci-entry-addr = placeholder("loader/psci-entry-addr/0x8");
+        timebase-frequency = <24000000>;
+        fixed-frequency = <24000000>;
+        bus-frequency = <100000000>;
+        memory-frequency = <400000000>;
+        peripheral-frequency = <100000000>;
+        clock-frequency = <2400000000>;
+        l2-cache-size = <0x80000>;
+        l2-cache-id = <0x0>;
+        cluster-core-id = <0x0>;
+    };
+
+    cpu1 {
+        name = "cpu1";
+        device_type = "cpu";
+        compatible = "brcm,bcm2712-cpu";
+        state = "halted";
+        reg = <0x100>;
+        enable-method = "psci";
+        psci-entry-addr = placeholder("loader/psci-entry-addr/0x8");
+        timebase-frequency = <24000000>;
+        fixed-frequency = <24000000>;
+        bus-frequency = <100000000>;
+        memory-frequency = <400000000>;
+        peripheral-frequency = <100000000>;
+        clock-frequency = <2400000000>;
+        l2-cache-size = <0x80000>;
+        l2-cache-id = <0x1>;
+        cluster-core-id = <0x1>;
+    };
+
+    cpu2 {
+        name = "cpu2";
+        device_type = "cpu";
+        compatible = "brcm,bcm2712-cpu";
+        state = "halted";
+        reg = <0x200>;
+        enable-method = "psci";
+        psci-entry-addr = placeholder("loader/psci-entry-addr/0x8");
+        timebase-frequency = <24000000>;
+        fixed-frequency = <24000000>;
+        bus-frequency = <100000000>;
+        memory-frequency = <400000000>;
+        peripheral-frequency = <100000000>;
+        clock-frequency = <2400000000>;
+        l2-cache-size = <0x80000>;
+        l2-cache-id = <0x2>;
+        cluster-core-id = <0x2>;
+    };
+
+    cpu3 {
+        name = "cpu3";
+        device_type = "cpu";
+        compatible = "brcm,bcm2712-cpu";
+        state = "halted";
+        reg = <0x300>;
+        enable-method = "psci";
+        psci-entry-addr = placeholder("loader/psci-entry-addr/0x8");
+        timebase-frequency = <24000000>;
+        fixed-frequency = <24000000>;
+        bus-frequency = <100000000>;
+        memory-frequency = <400000000>;
+        peripheral-frequency = <100000000>;
+        clock-frequency = <2400000000>;
+        l2-cache-size = <0x80000>;
+        l2-cache-id = <0x3>;
+        cluster-core-id = <0x3>;
+    };
+};

@@ -1,0 +1,76 @@
+/dts-v1/;
+// Copyright 2026 Alex Garcia
+// SPDX-License-Identifier: Apache-2.0
+
+// Raspberry Pi 5.
+
+device-tree {
+    name = "device-tree";
+    model = "RaspberryPi5,1";
+    compatible = "RPI5AP", "RaspberryPi5,1";        // the first is hw.target. locationd, apsd and analyticsd crash without it
+    target-type = "RPI5";
+    target-sub-type = "RPI5AP";
+    serial-number = placeholder("loader/serial-number/0x20");
+
+    chosen {
+        name = "chosen";
+
+        // All of the board's memory, not only the part that the kernel is given as its own. The kernel does
+        // not take a base of 0, where the memory begins; the first 512 KiB belong to the firmware.
+        dram-base = <0x80000 0x0>;
+        dram-size = placeholder("loader/dram-size/0x8");        // the end of the memory less dram-base
+        dram-type = "LPDDR4X";
+
+        chip-id = <0x2712>;
+        board-id = <0x5>;
+        unique-chip-id = <0x2712 0x0>;
+
+        // The kernel panics unless this says "rng200". It cannot see where the seed really comes from: the
+        // loader has to take it from the chip's generator at 0x10_7d20_8000, and leaves that switched on.
+        entropy-source = "rng200";
+
+        /include/ "../common/chosen.dtsi"
+        /include/ "../common/chosen-nodes.dtsi"
+    };
+
+    product {
+        name = "product";
+        product-name = "Raspberry Pi 5";
+        product-description = "Raspberry Pi 5 Model B";
+        unique-model = "RPI5AP";                    // apsd ends at every start without it
+        sub-product-type = "RaspberryPi5,1";        // the model in About This Mac
+        product-soc-name = "Broadcom BCM2712";      // the chip there, and in machdep.cpu.brand_string
+        partition-style = "macOS";
+        app-macho-architecture = "arm64";
+    };
+
+    /include/ "../common/nodes.dtsi"
+    /include/ "../common/psci.dtsi"
+    /include/ "bcm2712-cpus.dtsi"
+    /include/ "bcm2712-pcie1.dtsi"
+
+    arm-io {
+        name = "arm-io";
+        device_type = "soc";
+        ranges = <0x0 0x0 0x0 0x10>;                // 0x10_0000_0000
+
+        // RP1's UART0, on pins 8 and 10 of the header: the console. The loader sets the speed.
+        uart0 {
+            name = "uart0";
+            compatible = "arm,pl011";
+            AAPL,phandle = <0x1>;
+            reg = <0x30000 0xc 0x1000 0x0>;
+        };
+
+        /include/ "bcm2712.dtsi"
+        /include/ "cyw43455.dtsi"
+
+        rp1 {
+            /include/ "rp1.dtsi"
+            /include/ "rp1-ethernet.dtsi"
+            /include/ "rp1-usb.dtsi"
+            /include/ "rp1-fan.dtsi"
+            /include/ "rp1-header.dtsi"
+        };
+    };
+};

@@ -1,0 +1,22 @@
+// Copyright 2026 Alex Garcia
+// SPDX-License-Identifier: Apache-2.0
+
+// The nodes below /chosen that every board needs.
+
+manifest-properties {
+    name = "manifest-properties";
+};
+
+// System Integrity Protection is off, and the system volume need not have Apple's seal: our kernel and
+// drivers are not signed by Apple.
+asmb {
+    name = "asmb";
+    lp-sip0 = <0x1f7f 0x0>;
+    lp-sip1 = <0x1>;
+};
+
+// Required even when it is empty. A loader that brings a RAM disk adds RAMDisk here: its physical
+// address and its size, 64 bits each.
+memory-map {
+    name = "memory-map";
+};

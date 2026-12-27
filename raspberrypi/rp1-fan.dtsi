@@ -1,0 +1,12 @@
+// Copyright 2026 Alex Garcia
+// SPDX-License-Identifier: Apache-2.0
+
+// The fan connector, for rp1.
+fan {
+    name = "fan";
+    compatible = "raspberrypi,pi5-fan";
+    replaces = "fan";
+    reg = <0x9c000 0x4000  0xd8058 0x8  0xf8030 0x4>;           // PWM1; GPIO 45; its pad
+    clocks = <0x88 1  0x8c 0  0x84 0x840>;                      // PWM1's clock
+    temperature-registers = <0x7d542000 0x10 0x1000 0x0>;       // the sensor in the BCM2712: physical address and size
+};

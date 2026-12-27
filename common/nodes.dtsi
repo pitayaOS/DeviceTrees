@@ -1,0 +1,22 @@
+// Copyright 2026 Alex Garcia
+// SPDX-License-Identifier: Apache-2.0
+
+// Nodes of the root that every board needs.
+
+// The panic log. In memory that the kernel is not given as its own, but between dram-base and the end
+// of dram-size. Physical address and size (0x80000), 64 bits each.
+pram {
+    name = "pram";
+    reg = placeholder("loader/pram/0x10");
+};
+
+options {
+    name = "options";
+};
+
+defaults {
+    name = "defaults";
+    serial-device = <0x1>;              // the AAPL,phandle of the serial port for the console
+    no-effaceable-storage;
+    sleep-disabled = <0x1>;             // until sleep works
+};

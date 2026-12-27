@@ -1,0 +1,90 @@
+// Copyright 2026 Alex Garcia
+// SPDX-License-Identifier: Apache-2.0
+
+// The parts of the BCM2712, for arm-io.
+//
+// `reg` is an offset from the start of arm-io, 0x10_0000_0000. `registers` holds physical addresses.
+// Both have 64-bit addresses and sizes, low half first.
+// `interrupts` has four cells: the GIC's INTID (an SPI's number plus 32), 0 for an edge or 1 for a level,
+// the priority, the processor.
+
+interrupt-controller {
+    name = "interrupt-controller";
+    compatible = "arm,gic-400";
+    AAPL,phandle = <0x2>;
+    #interrupt-cells = <0x4>;
+    interrupt-controller = "master";
+    reg = <0x7fff9000 0x0 0x1000 0x0>;
+    cpu-reg = <0x7fffa000 0x0 0x2000 0x0>;
+};
+
+// The VideoCore firmware's mailbox: clocks, temperature, voltages.
+firmware {
+    name = "firmware";
+    compatible = "raspberrypi,bcm2712-firmware";
+    supply-milliamps = placeholder("loader/supply-milliamps/0x4");  // what the firmware agreed on with the power supply
+    reg = <0x7c013880 0x0 0x40 0x0>;
+};
+
+// The power manager with the watchdog.
+wdt {
+    name = "wdt";
+    compatible = "brcm,bcm2712-pm";
+    reg = <0x7d200000 0x0 0x1000 0x0>;
+};
+
+// The pins of the BCM2712 itself, to which the radio chip is connected.
+gpio {
+    name = "gpio";
+    compatible = "brcm,bcm2712-gpio";
+    registers = <0x7d504100 0x10 0x30 0x0               // functions of the pins
+                 0x7d508500 0x10 0x40 0x0>;             // GPIO
+    pin-layout = placeholder("loader/pin-layout/0x3");  // the chip's stepping: "c0" for C0 and C1, "d0" for D0
+};
+
+// The serial port to the Bluetooth chip.
+uarta {
+    name = "uarta";
+    compatible = "brcm,bcm7271-uart";
+    registers = <0x7d50c000 0x10 0x20 0x0>;             // eight, four bytes apart
+    interrupts = <0x134 0x1 0x80 0x0>;                  // SPI 276
+    interrupt-parent = <0x2>;
+    clock-frequency = <96000000>;
+};
+
+// The display. macOS counts nodes with this device_type before it looks for drivers.
+screen {
+    name = "screen";
+    device_type = "display-subsystem";
+    compatible = "simple-framebuffer";
+};
+
+// The GPU, a VideoCore VII.
+v3d {
+    name = "v3d";
+    compatible = "brcm,2712-v3d";
+    registers = <0x02000000 0x10 0x4000 0x0             // hub
+                 0x02008000 0x10 0x6000 0x0             // core 0
+                 0x02030800 0x10 0x0700 0x0             // its power controller
+                 0x7d200000 0x10 0x1000 0x0>;           // the chip's power manager, shared with the watchdog
+    interrupts = <0x119 0x1 0x80 0x0                    // SPI 249: core 0
+                  0x11a 0x1 0x80 0x0>;                  // SPI 250: hub
+    interrupt-parent = <0x2>;
+};
+
+// The HEVC decoder.
+hevc {
+    name = "hevc";
+    compatible = "xcr,bcm2712-hevc";
+    reg = <0x00800000 0x0 0x10000 0x0  0x00840000 0x0 0x1000 0x0>;
+    interrupts = <0x82 0x1 0x80 0x0>;                   // SPI 98
+    interrupt-parent = <0x2>;
+};
+
+// The decoder's address translator. The BCM2712 has two more of its kind, for the display (0x5200) and the
+// camera side (0x5280). They have no node here, as no driver uses them.
+iommu-codec {
+    name = "iommu-codec";
+    compatible = "brcm,bcm2712-iommu";
+    reg = <0x00005100 0x0 0x80 0x0>;
+};

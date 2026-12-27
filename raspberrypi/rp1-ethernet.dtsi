@@ -1,0 +1,17 @@
+// Copyright 2026 Alex Garcia
+// SPDX-License-Identifier: Apache-2.0
+
+// Gigabit Ethernet, for rp1.
+ethernet {
+    name = "ethernet";
+    device_type = "ethernet";
+    compatible = "raspberrypi,rp1-gem";
+    replaces = "ethernet";
+    reg = <0x100000 0x4000  0x104000 0x30  0xd4020 0x8>;    // the controller; its settings; GPIO 32
+    clocks = <0x68 1>;                                      // 125 MHz, undivided
+    pins = <32 0xf09f 0x56>;                                // the PHY's reset; high is no reset
+    interrupts = <6 1>;
+    interrupt-parent = <0x3>;
+    needs-dma;
+    local-mac-address = placeholder("loader/local-mac-address/0x6");
+};

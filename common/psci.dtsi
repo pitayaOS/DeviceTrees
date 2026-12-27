@@ -1,0 +1,9 @@
+// Copyright 2026 Alex Garcia
+// SPDX-License-Identifier: Apache-2.0
+
+// The processor cores are started through PSCI, which the firmware provides.
+psci {
+    name = "psci";
+    compatible = "arm,psci-0.2";
+    method = "smc";
+};

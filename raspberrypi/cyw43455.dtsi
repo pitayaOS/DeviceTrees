@@ -1,0 +1,26 @@
+// Copyright 2026 Alex Garcia
+// SPDX-License-Identifier: Apache-2.0
+
+// The Infineon CYW43455, for arm-io: Wi-Fi on the BCM2712's second SDIO host, Bluetooth on its serial port
+// uarta. Both need gpio, which switches the chip on.
+
+cyw43455 {
+    name = "cyw43455";
+    compatible = "brcm,bcm43455-sdio";
+    local-mac-address = placeholder("loader/wifi-mac-address/0x6");
+    registers = <0x01100000 0x10 0x600 0x0>;            // the SDIO host, its configuration at 0x400
+    // Physical addresses and sizes, 64 bits each, of the chip's three files: firmware (.bin), regulatory
+    // data (.clm_blob) and settings (.txt).
+    firmware = placeholder("loader/wifi-firmware/0x30");
+    interrupts = <0x132 0x1 0x80 0x0>;                  // SPI 274
+    interrupt-parent = <0x2>;
+};
+
+// bluetoothd looks for a node of this name. A loader without the chip's patch file takes the node out.
+bluetooth {
+    name = "bluetooth";
+    compatible = "brcm,bcm43455-bt";
+    transport-encoding = <3>;                           // serial
+    local-bd-address = placeholder("loader/local-bd-address/0x6");      // lowest byte first
+    firmware = placeholder("loader/bluetooth-firmware/0x10");           // the patch file's physical address and size, 64 bits each
+};

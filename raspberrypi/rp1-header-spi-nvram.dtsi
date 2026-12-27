@@ -1,0 +1,60 @@
+// Copyright 2026 Alex Garcia
+// SPDX-License-Identifier: Apache-2.0
+
+// The 40-pin header, for rp1, on a board with a W25Q128 flash chip at SPI0 (pins 19, 21, 23 and 24) that
+// keeps the NVRAM variables. Apps cannot have SPI0 then. In place of rp1-header.dtsi.
+//
+// reg: the pins' control, levels and pads (GPIO 0 to 27), then I2C1, UART4, SPI1 and PWM0.
+// interrupts: those of the controllers in the same order, and last that of the pins themselves.
+// clocks: PWM0's clock. Divider, fraction and control, from the crystal's 50 MHz.
+header {
+    name = "header";
+    compatible = "xcr,rp1-header";
+    header-pins;
+    reg = <0xd0000 0x4000  0xe0000 0x4000  0xf0000 0x4000
+           0x74000 0x4000  0x40000 0x4000  0x54000 0x4000  0x98000 0x4000>;
+    interrupts = <8 1  45 1  20 1  5 1  0 1>;
+    clocks = <0x78 1  0x7c 0  0x74 0x840>;
+    interrupt-parent = <0x3>;
+};
+
+spi0 {
+    name = "spi0";
+    compatible = "raspberrypi,rp1-spi";
+    replaces = "nvram-flash", "spi0";
+    reg = <0x50000 0x4000  0xd0040 0x8>;                        // SPI0; GPIO 8, the chip select
+    pins = <8 0xf09f 0x73  9 0x80 0xca  10 0x80 0x73  11 0x80 0x73>;
+    pins-name = "NVRAM flash";                                  // whom apps are told that these pins belong to
+    #address-cells = <0x1>;
+    #size-cells = <0x1>;
+    dma-capable = <0x0>;
+
+    // For Apple's own drivers. `reg` holds settings: chip select, clock period in ns, (mode 0, most
+    // significant bit first, 8 bits), delays. The controller sends only the commands listed here: ID,
+    // status, read, write-disable and -enable, page program, sector erase; the last two only in the
+    // first 32 KiB, where the two banks of variables are. The first command is write-disable.
+    spi-flash {
+        name = "spi-flash";
+        compatible = "nor-flash,spi";
+        reg = <0x0 0x64 0x08010000 0x0 0x0 0x0 0x0 0x0>;
+        allowed-commands = [9f 05 03 04 06 02 20];
+        limited-commands = <0x02 0x0 0x8000  0x20 0x0 0x8000>;
+        init-command = [04];
+        #address-cells = <0x1>;
+        #size-cells = <0x1>;
+
+        nvram {
+            name = "nvram";
+            compatible = "nvram,nor";
+            reg = <0x0 0x8000>;
+        };
+
+        // Apple's driver wants a place for the maker's data. This one is empty.
+        syscfg {
+            name = "syscfg";
+            compatible = "diagnostic-data,format1";
+            reg = <0x8000 0x1000>;
+            diagnostic-data-regions = <0x0>;
+        };
+    };
+};
