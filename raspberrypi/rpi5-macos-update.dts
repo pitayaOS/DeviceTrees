@@ -1,0 +1,63 @@
+/dts-v1/;
+// Copyright 2026 Alex Garcia
+// SPDX-License-Identifier: Apache-2.0
+
+// Raspberry Pi 5 with a W25Q128 flash chip on the header, for the second stage of Apple's installer, which
+// starts from the RAM disk that the first one has left on the drive.
+
+device-tree {
+    name = "device-tree";
+
+    // Apple's installer takes only a machine that it knows: these four name Apple's virtual Mac.
+    model = "VirtualMac2,1";
+    compatible = "VMA2MACOSAP", "VirtualMac2,1";    // the first is hw.target. locationd, apsd and analyticsd crash without it
+    target-type = "VMA2MACOS";
+    target-sub-type = "VMA2MACOSAP";
+    serial-number = placeholder("loader/serial-number/0x20");
+
+    chosen {
+        name = "chosen";
+
+        /include/ "rpi5-macos-chosen.dtsi"
+
+        osenvironment = ""/32;                              // "nothing special", as on a Mac
+
+        // The one-time number and the fingerprint of the approval that the first stage got from Apple. The
+        // second stage ends if they do not fit.
+        boot-nonce = placeholder("loader/boot-nonce/0x8");
+        boot-manifest-hash = placeholder("loader/boot-manifest-hash/0x30");
+
+        // The fingerprint of the approval of the iBoot in the flash chip.
+        secure-boot-hashes {
+            name = "secure-boot-hashes";
+            sfr-manifest-hash = placeholder("loader/sfr-manifest-hash/0x30");
+        };
+
+        // On a Mac, iBoot leaves word of itself here. No iBoot starts this board, so the node is empty.
+        iBoot {
+            name = "iBoot";
+        };
+
+        // As internal-use-only-unit is 0, dyld heeds the boot argument dyld_flags only with this.
+        manifest-properties {
+            name = "manifest-properties";
+            iuos = <0x1>;
+        };
+
+        // System Integrity Protection is off, and the system volume need not have Apple's seal: our kernel
+        // and drivers are not signed by Apple.
+        asmb {
+            name = "asmb";
+            lp-sip0 = <0x1f7f 0x0>;
+            lp-sip1 = <0x1>;
+        };
+
+        // The RAM disk: its physical address and its size, 64 bits each.
+        memory-map {
+            name = "memory-map";
+            RAMDisk = placeholder("loader/ramdisk/0x10");
+        };
+    };
+
+    /include/ "rpi5-macos-nodes.dtsi"
+};

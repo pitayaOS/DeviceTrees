@@ -1,0 +1,108 @@
+// Copyright 2026 Alex Garcia
+// SPDX-License-Identifier: Apache-2.0
+
+// Nodes of the root that Recovery, the installer's second stage and the installed macOS share: all but
+// /chosen. The board has a W25Q128 flash chip at SPI0 (pins 19, 21, 23 and 24 of the header).
+
+product {
+    name = "product";
+    product-name = "Raspberry Pi 5";
+    product-description = "Raspberry Pi 5 Model B";
+    unique-model = "RPI5AP";                    // apsd ends at every start without it
+    sub-product-type = "RaspberryPi5,1";        // the model in About This Mac
+    product-soc-name = "Broadcom BCM2712";      // the chip there, and in machdep.cpu.brand_string
+    partition-style = "macOS";
+    app-macho-architecture = "arm64";
+
+    // macOS counts as activated. Apple's server does not activate this board, as it has no Secure Enclave,
+    // and mobileactivationd then disables the local policies.
+    allow-hactivation = <1>;
+
+    // How the installer writes iBoot to the flash chip: as on a Mac.
+    dual-iboot-support = <0x1>;
+    atomic-firmware-update-support = <0x1>;
+    single-stage-boot = <0x1>;
+};
+
+/include/ "../common/nodes.dtsi"
+/include/ "../common/psci.dtsi"
+/include/ "bcm2712-cpus.dtsi"
+/include/ "bcm2712-pcie1.dtsi"
+
+arm-io {
+    name = "arm-io";
+    device_type = "soc";
+    ranges = <0x0 0x0 0x0 0x10>;                // 0x10_0000_0000
+
+    // RP1's UART0, on pins 8 and 10 of the header: the console. The loader sets the speed.
+    uart0 {
+        name = "uart0";
+        compatible = "arm,pl011";
+        AAPL,phandle = <0x1>;
+        reg = <0x30000 0xc 0x1000 0x0>;
+    };
+
+    /include/ "bcm2712.dtsi"
+    /include/ "cyw43455.dtsi"
+
+    rp1 {
+        /include/ "rp1.dtsi"
+        /include/ "rp1-ethernet.dtsi"
+        /include/ "rp1-usb.dtsi"
+        /include/ "rp1-fan.dtsi"
+
+        // These two are as in rp1-header-spi-nvram.dtsi, but for the layout of the flash chip.
+        header {
+            name = "header";
+            compatible = "xcr,rp1-header";
+            header-pins;
+            reg = <0xd0000 0x4000  0xe0000 0x4000  0xf0000 0x4000
+                   0x74000 0x4000  0x40000 0x4000  0x54000 0x4000  0x98000 0x4000>;
+            interrupts = <8 1  45 1  20 1  5 1  0 1>;
+            clocks = <0x78 1  0x7c 0  0x74 0x840>;
+            interrupt-parent = <0x3>;
+        };
+
+        spi0 {
+            name = "spi0";
+            compatible = "raspberrypi,rp1-spi";
+            replaces = "nvram-flash", "spi0";
+            reg = <0x50000 0x4000  0xd0040 0x8>;
+            pins = <8 0xf09f 0x73  9 0x80 0xca  10 0x80 0x73  11 0x80 0x73>;
+            pins-name = "NVRAM flash";
+            #address-cells = <0x1>;
+            #size-cells = <0x1>;
+            dma-capable = <0x0>;
+
+            // Laid out as on a Mac, because Apple's installer writes iBoot into the chip and ends if it
+            // cannot. Nothing on the board runs that iBoot. From 0x680000 to 0x700000 a Mac has the maker's
+            // data: page program and the two erases (of 4 KiB, and d8 of 64 KiB) are not let through there.
+            // limited-commands: command, first byte, end.
+            spi-flash {
+                name = "spi-flash";
+                compatible = "nor-flash,spi";
+                reg = <0x0 0x64 0x08010000 0x0 0x0 0x0 0x0 0x0>;
+                allowed-commands = [9f 05 03 04 06 02 20 d8];
+                limited-commands = <0x02 0x0 0x680000       0x20 0x0 0x680000       0xd8 0x0 0x680000
+                                    0x02 0x700000 0x800000  0x20 0x700000 0x800000  0xd8 0x700000 0x800000>;
+                init-command = [04];
+                #address-cells = <0x1>;
+                #size-cells = <0x1>;
+
+                // iBoot: its headers, and room for two copies.
+                firmware {
+                    name = "firmware";
+                    device_type = "firmware";
+                    compatible = "iboot,boot";
+                    reg = <0x0 0x20000  0x20000 0x330000  0x350000 0x330000>;
+                };
+
+                nvram {
+                    name = "nvram";
+                    compatible = "nvram,nor";
+                    reg = <0x700000 0x100000>;
+                };
+            };
+        };
+    };
+};

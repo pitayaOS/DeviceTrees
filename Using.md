@@ -4,6 +4,7 @@
 
 - `common/` has what every board needs for macOS.
 - Each platform has a folder. Its `.dtsi` files describe a chip or a part of the board, and a `.dts` file puts them together to a board.
+- The three trees for Apple's installer and the macOS that it installs (`rpi5-macos*.dts`) share `rpi5-macos-chosen.dtsi` and `rpi5-macos-nodes.dtsi`. In them the board names itself as Apple's virtual Mac, because Apple approves an installation only for a machine that it knows.
 - An included file stands for its text. A file with properties comes before those with nodes, because a node's properties come before its children.
 
 For a new board, write a `.dts` that includes the files of `common/` and those of its chips, and adds what is special about the board. For a new platform, add a folder.
@@ -28,6 +29,21 @@ These values belong to one board or one start, so they are not in the files. Eac
 | `wifi-mac-address` | Wi-Fi address of the board | take out the node `cyw43455` |
 | `wifi-firmware` | addresses and sizes of the radio chip's three files | take out the node `cyw43455` |
 | `local-bd-address`, `bluetooth-firmware` | Bluetooth address, lowest byte first; address and size of the patch file | take out the node `bluetooth` |
+
+These are only in the trees for Apple's installer and the macOS that it installs. An approval is the file with which Apple allows an installation for one machine (`apticket.der`); its fingerprint is a SHA-384.
+
+| Placeholder | Value | Without it |
+|---|---|---|
+| `unique-chip-id` | the machine's number for Apple (ECID), always the same for a board | required |
+| `recovery-disk`, `ramdisk` | physical address and size of the disk in memory | required |
+| `boot-nonce` | the variable `com.apple.System.boot-nonce`, as a number | required |
+| `boot-manifest-hash`, `sfr-manifest-hash` | fingerprint of the approval of what is started, and of that of the iBoot in the flash chip | required |
+| `apfs-preboot-uuid` | UUID of the volume group of the installed macOS. In `rpi5-macos.dts`, `boot-uuid` is the same | required |
+| `boot-objects-path`, `root-snapshot-name` | the folder on the Preboot volume with the files for the start, and the snapshot of the system volume | required |
+| `system-volume-auth-blob`, `base-system-volume-auth-blob` | the seals in `root_hash.img4` and `base_system_root_hash.img4` | required |
+| `trust-caches` | physical address and size of the lists of programs that count as Apple's | required |
+| `local-policy` | physical address and size of the local policy's manifest | take it out |
+| `lp-nsih` and the others with `lp-` | the values of that name in the local policy | take out what the policy does not say |
 
 The firmware of the radio chip is not ours and not in this repository.
 

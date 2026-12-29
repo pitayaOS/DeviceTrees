@@ -1,0 +1,56 @@
+// Copyright 2026 Alex Garcia
+// SPDX-License-Identifier: Apache-2.0
+
+// Properties of /chosen that Recovery, the installer's second stage and the installed macOS share, in place
+// of those in common/chosen.dtsi. Apple approves an installation only for a kind of machine that it knows,
+// and the approval names the chip, the board and the state that stand here. So they are those of Apple's
+// virtual Mac, VirtualMac2,1. The rest of /chosen differs and is in the three .dts files.
+
+embedded-panic-log-size = <0x80000>;
+
+// All of the board's memory, not only the part that the kernel is given as its own. The kernel does not
+// take a base of 0, where the memory begins; the first 512 KiB belong to the firmware.
+dram-base = <0x80000 0x0>;
+dram-size = placeholder("loader/dram-size/0x8");        // the end of the memory less dram-base
+dram-type = "LPDDR4X";
+
+// The kernel panics unless this says "rng200". It cannot see where the seed really comes from: the loader
+// has to take it from the chip's generator at 0x10_7d20_8000, and leaves that switched on.
+entropy-source = "rng200";
+random-seed = placeholder("loader/random-seed/0x100");
+
+// An empty table of the maker's data: "SCfg", 24 bytes long, room for 24, version 2, little-endian, no
+// entries. On a Mac it comes from a chip. Without it libMobileGestalt waits 5 seconds for that chip's
+// driver in every app that starts.
+syscfg-v2-data = <0x53436667 0x18 0x18 0x2 0x0 0x0>;
+
+internal-use-only-unit = <0x0>;         // the installer sends it to Apple's server, which refuses a 1
+protected-data-access = <0x1>;          // AppleMobileFileIntegrity asks for it
+
+// The kind of machine that the approval is for, and which one it is (ECID): the loader makes that number
+// from the board's serial number, always the same for a board.
+chip-id = <0xfe00>;
+board-id = <0x20>;
+unique-chip-id = placeholder("loader/unique-chip-id/0x8");
+
+// The state of a Mac as it is sold, which is what Apple approves.
+certificate-production-status = <0x1>;
+certificate-security-mode = <0x1>;
+effective-production-status-ap = <0x1>;
+effective-security-mode-ap = <0x1>;
+mix-n-match-prevention-status = <0x1>;
+security-domain = <0x1>;
+chip-epoch = <0x1>;
+secure-boot = <0x1>;
+crypto-hash-method = "sha2-384";
+use-ddi-secure-boot = <0x1>;            // the virtual Mac's approvals are signed below another certificate of Apple's than a Mac's
+allow-ap-nonce-retrieval;               // the installer reads boot-nonce back and ends without it
+
+// The NVRAM variables: 16 banks of 64 KiB, as on a Mac. The loader hands over the newest.
+nvram-total-size = <0x100000>;
+nvram-bank-size = <0x10000>;
+nvram-bank-count = <0x10>;
+nvram-current-bank = placeholder("loader/nvram-current-bank/0x4");
+nvram-proxy-data = placeholder("loader/nvram-proxy-data/0x10000");
+
+utc-time = placeholder("loader/utc-time/0x8");          // seconds since 1970 when the kernel starts

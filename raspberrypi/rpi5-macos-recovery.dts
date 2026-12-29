@@ -1,0 +1,59 @@
+/dts-v1/;
+// Copyright 2026 Alex Garcia
+// SPDX-License-Identifier: Apache-2.0
+
+// Raspberry Pi 5 with a W25Q128 flash chip on the header, for macOS Recovery, from which Apple's installer
+// starts. Recovery's disk is in memory.
+
+device-tree {
+    name = "device-tree";
+
+    // Apple's installer takes only a machine that it knows: these four name Apple's virtual Mac.
+    model = "VirtualMac2,1";
+    compatible = "VMA2MACOSAP", "VirtualMac2,1";    // the first is hw.target. locationd, apsd and analyticsd crash without it
+    target-type = "VMA2MACOS";
+    target-sub-type = "VMA2MACOSAP";
+    serial-number = placeholder("loader/serial-number/0x20");
+
+    chosen {
+        name = "chosen";
+
+        /include/ "rpi5-macos-chosen.dtsi"
+
+        osenvironment = "recoveryos";                       // how macOS knows that it is Recovery
+        boot-uuid = placeholder("loader/boot-uuid/0x25");   // the volume in Recovery's disk, as text
+
+        // AppleImage4 asks for both, and the installer reads the first one back. Recovery has no approval
+        // that they could come from, so they are made up and belong to no machine.
+        boot-nonce = <0xdf15d512 0xcf899637>;
+        boot-manifest-hash = <0x6e001a1a 0xc701fd6c 0xab03f673 0xed2efa0e 0x4d2bfb30 0x65ce019a
+                              0xa119a53e 0x39a9118c 0x376f5973 0x6f88fdfe 0x02e83d42 0x1d9873d6>;
+
+        // On a Mac, iBoot leaves word of itself here. No iBoot starts this board, so the node is empty.
+        iBoot {
+            name = "iBoot";
+        };
+
+        // As internal-use-only-unit is 0, dyld heeds the boot argument dyld_flags only with this.
+        manifest-properties {
+            name = "manifest-properties";
+            iuos = <0x1>;
+        };
+
+        // System Integrity Protection is off, and the system volume need not have Apple's seal: our kernel
+        // and drivers are not signed by Apple.
+        asmb {
+            name = "asmb";
+            lp-sip0 = <0x1f7f 0x0>;
+            lp-sip1 = <0x1>;
+        };
+
+        // Recovery's disk: its physical address and its size, 64 bits each.
+        memory-map {
+            name = "memory-map";
+            PiDisk = placeholder("loader/recovery-disk/0x10");
+        };
+    };
+
+    /include/ "rpi5-macos-nodes.dtsi"
+};

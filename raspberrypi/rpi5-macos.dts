@@ -1,0 +1,90 @@
+/dts-v1/;
+// Copyright 2026 Alex Garcia
+// SPDX-License-Identifier: Apache-2.0
+
+// Raspberry Pi 5 with a W25Q128 flash chip on the header, for the macOS that Apple's installer has put on
+// the drive.
+
+device-tree {
+    name = "device-tree";
+
+    // The installed macOS is approved for the machine that it was installed on: these four name Apple's
+    // virtual Mac.
+    model = "VirtualMac2,1";
+    compatible = "VMA2MACOSAP", "VirtualMac2,1";    // the first is hw.target. locationd, apsd and analyticsd crash without it
+    target-type = "VMA2MACOS";
+    target-sub-type = "VMA2MACOSAP";
+    serial-number = placeholder("loader/serial-number/0x20");
+
+    chosen {
+        name = "chosen";
+
+        /include/ "rpi5-macos-chosen.dtsi"
+
+        osenvironment = ""/32;                  // "nothing special", as on a Mac. IOMFB_bics_daemon crashes without it
+
+        // The one-time number, and the fingerprint of the approval of the installed macOS.
+        boot-nonce = placeholder("loader/boot-nonce/0x8");
+        boot-manifest-hash = placeholder("loader/boot-manifest-hash/0x30");
+
+        // Which macOS on the drive: its volume group, twice as text, the folder on the Preboot volume with
+        // its files for the start, and the sealed snapshot of its system volume.
+        boot-uuid = placeholder("loader/boot-uuid/0x25");
+        apfs-preboot-uuid = placeholder("loader/apfs-preboot-uuid/0x25");
+        boot-objects-path = placeholder("loader/boot-objects-path/0x8c");
+        root-snapshot-name = placeholder("loader/root-snapshot-name/0x55");
+
+        // The fingerprint of the approval of the iBoot in the flash chip, and the seals of the system volume
+        // and of the small system that starts before it (BaseSystem), which the kernel compares with what it
+        // mounts.
+        secure-boot-hashes {
+            name = "secure-boot-hashes";
+            sfr-manifest-hash = placeholder("loader/sfr-manifest-hash/0x30");
+            system-volume-auth-blob = placeholder("loader/system-volume-auth-blob/0xd0");
+            base-system-volume-auth-blob = placeholder("loader/base-system-volume-auth-blob/0xd0");
+        };
+
+        // The local policy, for AppleVPBootPolicy: its physical address and its size, 64 bits each.
+        boot-object-manifests {
+            name = "boot-object-manifests";
+            lpol = placeholder("loader/local-policy/0x10");
+        };
+
+        // On a Mac, iBoot leaves word of itself here. No iBoot starts this board, so the node is empty.
+        iBoot {
+            name = "iBoot";
+        };
+
+        // As internal-use-only-unit is 0, dyld heeds the boot argument dyld_flags only with this.
+        manifest-properties {
+            name = "manifest-properties";
+            iuos = <0x1>;
+        };
+
+        // What the local policy says. The loader takes out what it does not say. The last two are not from
+        // there: System Integrity Protection is off, and the system volume need not have Apple's seal, as
+        // our kernel and drivers are not signed by Apple.
+        asmb {
+            name = "asmb";
+            lp-nsih = placeholder("loader/lp-nsih/0x30");
+            lp-lpnh = placeholder("loader/lp-lpnh/0x30");
+            lp-rpnh = placeholder("loader/lp-rpnh/0x30");
+            lp-spih = placeholder("loader/lp-spih/0x30");
+            lp-stng = placeholder("loader/lp-stng/0x8");
+            lp-smb0 = placeholder("loader/lp-smb0/0x4");
+            lp-smb1 = placeholder("loader/lp-smb1/0x4");
+            lp-smb2 = placeholder("loader/lp-smb2/0x4");
+            lp-hrlp = placeholder("loader/lp-hrlp/0x1");
+            lp-sip0 = <0x1f7f 0x0>;
+            lp-sip1 = <0x1>;
+        };
+
+        // The lists of programs that count as Apple's: their physical address and size, 64 bits each.
+        memory-map {
+            name = "memory-map";
+            TrustCache = placeholder("loader/trust-caches/0x10");
+        };
+    };
+
+    /include/ "rpi5-macos-nodes.dtsi"
+};
