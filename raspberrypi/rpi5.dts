@@ -48,6 +48,11 @@ device-tree {
     /include/ "../common/psci.dtsi"
     /include/ "bcm2712-cpus.dtsi"
     /include/ "bcm2712-pcie1.dtsi"
+    /include/ "bcm2712-sound.dtsi"
+
+    // Pictures on the screen without a copy. ONLY for planckBoot, or a loader that does the same: Using.md,
+    // "Memory for pictures". With any other loader macOS does not start, or data can be destroyed.
+    // /include/ "bcm2712-vram.dtsi"
 
     arm-io {
         name = "arm-io";

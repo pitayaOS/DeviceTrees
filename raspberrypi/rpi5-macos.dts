@@ -87,4 +87,6 @@ device-tree {
     };
 
     /include/ "rpi5-macos-nodes.dtsi"
+    /include/ "bcm2712-vram.dtsi"               // only for planckBoot, or a loader that does the same: Using.md, "Memory for pictures"
+    /include/ "bcm2712-sound.dtsi"
 };

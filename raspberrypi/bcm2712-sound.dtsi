@@ -1,0 +1,11 @@
+// Copyright 2026 Alex Garcia
+// SPDX-License-Identifier: Apache-2.0
+
+// Sound over HDMI, for the root of the tree: the two DMA channels that BroadcomBCM2712Sound plays with, HDMI 0
+// first. The values are for a D0 chip. On a C0 or C1 chip there is no sound over HDMI, and nobody reads this node.
+sound {
+    name = "sound";
+    dma-channels = <0x00010700 0x10             // channel 7: its registers' physical address
+                    0x00010800 0x10>;           // channel 8
+    dma-requests = <0x41fa000c 0x41fa000d>;     // bits 0 to 4: the port's request. Bits 16 to 23: how urgent it is
+};

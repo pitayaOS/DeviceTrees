@@ -1,0 +1,14 @@
+// Copyright 2026 Alex Garcia
+// SPDX-License-Identifier: Apache-2.0
+
+// Memory for the pictures on the screen, for the root of the tree. With it, BroadcomBCM2712Display shows macOS's
+// pictures without copying them, on a D0 chip.
+//
+// ONLY FOR planckBoot, OR A LOADER THAT DOES THE SAME: it puts the address in the place of the 0, gives the
+// kernel none of this memory, and takes the node out on a C0 or C1 chip. With any other loader leave this file out:
+// with an address that is still 0 macOS does not start. Another wrong one is not noticed, and then two sides write
+// to the same memory, which can destroy data.
+vram {
+    name = "vram";
+    reg = <0x0 0x0 0x10000000>;                 // the address, 64 bits, from the loader; the length, 256 MiB
+};

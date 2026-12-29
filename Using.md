@@ -22,6 +22,7 @@ These values belong to one board or one start, so they are not in the files. Eac
 | `utc-time` | seconds since 1970 when the kernel starts | required |
 | `nvram-current-bank`, `nvram-proxy-data` | the newest bank of NVRAM variables, and its number | required |
 | `pin-layout` | `c0` or `d0`, the stepping of the BCM2712 | required |
+| `reg` of the node `vram`, where a tree has it. **Not a placeholder:** with the 0 that is in the file macOS does not start, and another wrong address is not noticed | address of the memory for pictures, see "Memory for pictures" | take out the node `vram` |
 | `boot-uuid` | UUID of the APFS volume to start from | take it out to start from a RAM disk |
 | `serial-number` | the board's own serial number | take it out |
 | `supply-milliamps` | what the firmware agreed on with the power supply | take it out |
@@ -46,6 +47,24 @@ These are only in the trees for Apple's installer and the macOS that it installs
 | `lp-nsih` and the others with `lp-` | the values of that name in the local policy | take out what the policy does not say |
 
 The firmware of the radio chip is not ours and not in this repository.
+
+## Memory for pictures
+
+A node `vram` is memory in which macOS's pictures lie, so that the [display driver](https://github.com/pitayaOS/BroadcomBCM2712/blob/main/Documents/BroadcomBCM2712Display.md) can show them without a copy. Without it the display works, but every picture is copied.
+
+**It is only for [planckBoot](https://github.com/pitayaOS/planckBoot), or a loader that does the same:**
+
+- It puts the address of free memory into the first 8 of the 12 bytes of `reg`. In the file the address is 0, and only the length, 256 MiB, is given.
+- It gives the kernel none of that memory.
+- It takes the node out on a C0 or C1 chip, whose display cannot use it, and where the length does not fit.
+
+**With any other loader, leave it out.** While the address is 0, the kernel stops as it starts. Any other address macOS takes without looking at it: if that memory is in use, two sides write to the same place, which can destroy data.
+
+| Tree | `vram` |
+|---|---|
+| `rpi5-macos.dts` | is in it. With a loader other than planckBoot, take out the line that includes `bcm2712-vram.dtsi` |
+| `rpi5.dts`, `rpi5-spi-nvram.dts` | is not in it. With planckBoot, take the `//` away before that line |
+| `rpi5-macos-recovery.dts`, `rpi5-macos-update.dts` | is not in it, and not needed |
 
 ## Memory below the kernel
 
