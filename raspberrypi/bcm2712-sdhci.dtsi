@@ -1,0 +1,13 @@
+// Copyright 2026 Alex Garcia
+// SPDX-License-Identifier: Apache-2.0
+
+// The slot for the SD card, for arm-io and the driver BroadcomBCM2712SDHCI: Using.md, "SD cards". As it is here,
+// macOS can read cards, and the driver writes to none.
+sdhci {
+    name = "sdhci";
+    compatible = "brcm,bcm2712-sdhci";
+    reg = <0xfff000 0x0 0x1000 0x0>;
+    interrupts = <0x131 0x1 0x80 0x0>;                  // SPI 273
+    interrupt-parent = <0x2>;
+    // cards = "all";                                   // on a D0 chip macOS may write to every card in the slot, and erase it
+};

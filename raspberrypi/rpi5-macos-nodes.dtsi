@@ -43,6 +43,8 @@ arm-io {
     };
 
     /include/ "bcm2712.dtsi"
+    // The slot for the SD card, only for rpi5-macos.dts: Using.md, "SD cards".
+    // /include/ "bcm2712-sdhci.dtsi"
     /include/ "cyw43455.dtsi"
 
     rp1 {

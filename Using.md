@@ -67,6 +67,28 @@ A node `vram` is memory in which macOS's pictures lie, so that the [display driv
 | `rpi5.dts`, `rpi5-spi-nvram.dts` | is not in it. With planckBoot, take the `//` away before that line |
 | `rpi5-macos-recovery.dts`, `rpi5-macos-update.dts` | is not in it, and not needed |
 
+## SD cards
+
+The slot for the SD card is the node `sdhci`, in the file `raspberrypi/bcm2712-sdhci.dtsi`. No tree has it switched on. With it, and with the driver `BroadcomBCM2712SDHCI` in the kernel collection, a macOS that runs from an NVMe drive shows the card in the slot. Installing macOS on a card and starting it from one are not supported yet.
+
+To switch it on, take the `//` away before the line with `bcm2712-sdhci.dtsi`:
+
+- in `rpi5.dts` or `rpi5-spi-nvram.dts`,
+- or in `rpi5-macos-nodes.dtsi` for the macOS that Apple's installer has put on the drive. Build only `rpi5-macos.dts` that way: the trees for Recovery and the installer share this file, and are to stay without the slot.
+
+The property `cards` of the node says whether macOS may write:
+
+| `cards` | What it does |
+|---|---|
+| missing, or any text but `"all"` | Every card shows, and **none is ever written to** |
+| `"all"` | Every card shows. On a D0 chip macOS can write to every one; on a C0 or C1 chip it only reads |
+
+**With `"all"` on a D0 chip macOS can change and erase every card in the slot,** also one with the loader or a Linux on it. The card that the Pi was started from shows as an internal disk, so it is easily taken for the Pi's own drive in Disk Utility. macOS does not change a Linux partition by itself, but on the small FAT partition of such a card it may put hidden files, as every Mac does.
+
+- **If macOS asks whether to initialize a card, choose Ignore,** unless the card is to be erased. It asks when it cannot read what is on it, as with a card for Linux.
+- A card can be put in while macOS runs, and shows by itself. **Experimental:** if it does not show, restart. Eject a card before you take it out.
+- Without a card macOS starts as usual.
+
 ## Memory below the kernel
 
 `rp1` leaves out `knows-low-memory`. With it, and with a loader and a boot argument that ask for it, macOS also gets the memory below the kernel. **That can destroy data**; see [RP1's page](https://github.com/pitayaOS/RP1/blob/main/Documents/RP1.md).

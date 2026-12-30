@@ -68,6 +68,8 @@ device-tree {
         };
 
         /include/ "bcm2712.dtsi"
+        // The slot for the SD card: Using.md, "SD cards".
+        // /include/ "bcm2712-sdhci.dtsi"
         /include/ "cyw43455.dtsi"
 
         rp1 {
