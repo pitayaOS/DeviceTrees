@@ -22,6 +22,12 @@ device-tree {
 
         osenvironment = ""/32;                              // "nothing special", as on a Mac
 
+        // The size at which the installer draws, 1 or 2, and how the screen is turned. The width of its progress
+        // bar is 234 points times display-scale: without it only the two ends of the bar show. 1 fits the
+        // firmware's picture, which has at most 1920 x 1080.
+        display-scale = <0x1>;
+        display-rotation = <0x0>;
+
         // The one-time number and the fingerprint of the approval that the first stage got from Apple. The
         // second stage ends if they do not fit.
         boot-nonce = placeholder("loader/boot-nonce/0x8");
