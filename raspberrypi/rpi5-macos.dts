@@ -8,9 +8,10 @@
 device-tree {
     name = "device-tree";
 
-    // The installed macOS is approved for the machine that it was installed on: these four name Apple's
-    // virtual Mac.
-    model = "VirtualMac2,1";
+    model = "RaspberryPi5,1";
+
+    // The installed macOS is approved for the machine that it was installed on, and gets the updates for it:
+    // these three name Apple's virtual Mac.
     compatible = "VMA2MACOSAP", "VirtualMac2,1";    // the first is hw.target. locationd, apsd and analyticsd crash without it
     target-type = "VMA2MACOS";
     target-sub-type = "VMA2MACOSAP";
