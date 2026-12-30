@@ -57,6 +57,10 @@ screen {
     name = "screen";
     device_type = "display-subsystem";
     compatible = "simple-framebuffer";
+
+    // For the loader: planckBoot draws its logo before macOS Recovery at the normal size, as Recovery then draws
+    // its first page. Only with BroadcomBCM2712Display 1.0.0d48 or later: an older one enlarges that page.
+    recovery-scale = <0x1>;
 };
 
 // The GPU, a VideoCore VII.

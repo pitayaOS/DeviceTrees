@@ -74,7 +74,7 @@ The slot for the SD card is the node `sdhci`, in the file `raspberrypi/bcm2712-s
 To switch it on, take the `//` away before the line with `bcm2712-sdhci.dtsi`:
 
 - in `rpi5.dts` or `rpi5-spi-nvram.dts`,
-- or in `rpi5-macos-nodes.dtsi` for the macOS that Apple's installer has put on the drive. Build only `rpi5-macos.dts` that way: the trees for Recovery and the installer share this file, and are to stay without the slot.
+- or in `rpi5-macos-nodes.dtsi` for the macOS that Apple's installer has put on the drive. Build only that tree so, with `make build/raspberrypi/rpi5-macos.adt`: the trees for Recovery and the installer share this file, and are to stay without the slot.
 
 The property `cards` of the node says whether macOS may write:
 
