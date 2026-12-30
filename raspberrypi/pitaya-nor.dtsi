@@ -1,0 +1,51 @@
+// Copyright 2026 Alex Garcia
+// SPDX-License-Identifier: Apache-2.0
+
+// PitayaNOR stands in for a flash chip that the board does not have. A child of the root, not of arm-io.
+// If the partition is used the boot loader fills this in, and takes the chip's node (`spi0`) out of the tree; if the
+// chip is used it takes this node out. It never makes a field longer, so all have their final length here. Numbers are
+// little-endian. /chosen has one field more, at every start, with the chip too:
+//     pitaya-nor-owner = placeholder("loader/pitaya-nor-owner/0x10");     // 16 bytes that stand for this board
+pitaya-nor {
+    name = "pitaya-nor";
+    compatible = "xcr,pitaya-nor";
+    memory = placeholder("loader/pitaya-nor/memory/0x10");                   // physical address and size, 8 bytes each: the partition's 16 MiB, on a border of 16 KiB
+    drive-serial = placeholder("loader/pitaya-nor/drive-serial/0x28");       // text, zeros behind it, one at least
+    disk-uuid = placeholder("loader/pitaya-nor/disk-uuid/0x10");             // of the partition table, as its bytes lie on the drive
+    partition-uuid = placeholder("loader/pitaya-nor/partition-uuid/0x10");   // the same of the partition: its own, not its type
+    partition-start = placeholder("loader/pitaya-nor/partition-start/0x8");  // in bytes
+    partition-size = placeholder("loader/pitaya-nor/partition-size/0x8");
+    store-id = placeholder("loader/pitaya-nor/store-id/0x10");               // from the partition's mark
+    layout-version = placeholder("loader/pitaya-nor/layout-version/0x4");
+    state = placeholder("loader/pitaya-nor/state/0x4");                      // 0: good. 1: nothing may be changed
+    reason = placeholder("loader/pitaya-nor/reason/0x80");                   // text for people, if state is 1; else zeros
+    #address-cells = <0x1>;
+    #size-cells = <0x1>;
+
+    // For Apple's own drivers. `reg` holds settings and no address. Only the commands listed here are answered; the last three, which change something,
+    // only where the firmware (below 0x680000) and the 16 banks of settings (0x700000 to 0x800000) lie.
+    spi-flash {
+        name = "spi-flash";
+        compatible = "nor-flash,spi";
+        reg = <0x0 0x64 0x08010000 0x0 0x0 0x0 0x0 0x0>;
+        allowed-commands = [9f 05 03 04 06 02 20 d8];
+        limited-commands = <0x02 0x0 0x680000  0x20 0x0 0x680000  0xd8 0x0 0x680000
+                            0x02 0x700000 0x800000  0x20 0x700000 0x800000  0xd8 0x700000 0x800000>;
+        init-command = [04];
+        #address-cells = <0x1>;
+        #size-cells = <0x1>;
+
+        firmware {
+            name = "firmware";
+            device_type = "firmware";
+            compatible = "iboot,boot";
+            reg = <0x0 0x20000  0x20000 0x330000  0x350000 0x330000>;
+        };
+
+        nvram {
+            name = "nvram";
+            compatible = "nvram,nor";
+            reg = <0x700000 0x100000>;
+        };
+    };
+};

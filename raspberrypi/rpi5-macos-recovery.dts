@@ -18,6 +18,7 @@ device-tree {
     chosen {
         name = "chosen";
 
+        pitaya-nor-owner = placeholder("loader/pitaya-nor-owner/0x10");
         /include/ "rpi5-macos-chosen.dtsi"
 
         osenvironment = "recoveryos";                       // how macOS knows that it is Recovery
@@ -56,4 +57,5 @@ device-tree {
     };
 
     /include/ "rpi5-macos-nodes.dtsi"
+    /include/ "pitaya-nor.dtsi"
 };

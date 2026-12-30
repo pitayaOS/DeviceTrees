@@ -44,6 +44,7 @@ These are only in the trees for Apple's installer and the macOS that it installs
 | `system-volume-auth-blob`, `base-system-volume-auth-blob` | the seals in `root_hash.img4` and `base_system_root_hash.img4` | required |
 | `trust-caches` | physical address and size of the lists of programs that count as Apple's | required |
 | `local-policy` | physical address and size of the local policy's manifest | take it out |
+| `pitaya-nor-owner`, and all in the node `pitaya-nor` | the partition of the drive that stands in for the flash chip, see [PitayaNOR](https://github.com/pitayaOS/PitayaNOR); [planckBoot](https://github.com/pitayaOS/planckBoot) fills it in, or takes the node out if there is a chip | take out both |
 | `lp-nsih` and the others with `lp-` | the values of that name in the local policy | take out what the policy does not say |
 
 The firmware of the radio chip is not ours and not in this repository.

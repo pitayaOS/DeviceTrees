@@ -19,6 +19,7 @@ device-tree {
     chosen {
         name = "chosen";
 
+        pitaya-nor-owner = placeholder("loader/pitaya-nor-owner/0x10");
         /include/ "rpi5-macos-chosen.dtsi"
 
         osenvironment = ""/32;                  // "nothing special", as on a Mac. IOMFB_bics_daemon crashes without it
@@ -89,4 +90,5 @@ device-tree {
     /include/ "rpi5-macos-nodes.dtsi"
     /include/ "bcm2712-vram.dtsi"               // only for planckBoot, or a loader that does the same: Using.md, "Memory for pictures"
     /include/ "bcm2712-sound.dtsi"
+    /include/ "pitaya-nor.dtsi"
 };
