@@ -28,6 +28,13 @@ security-domain = <0x0>;
 chip-epoch = <0x0>;
 secure-boot = <0x0>;
 crypto-hash-method = "sha2-384";
+
+// The form and the key of the certificates Apple signs with for this board. macOS 27's BootPolicy
+// makes no boot policy without them, so its installer stops; macOS 26 doesn't read them.
+secureboot-certificate-format = "x509";
+secureboot-key-scheme = "rsa4096";
+cryptex1-certificate-format = "x509";
+cryptex1-key-scheme = "rsa4096";
 boot-manifest-hash = <0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0 0x0>;
 boot-nonce = <0x0 0x0>;
 

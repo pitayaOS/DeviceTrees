@@ -43,6 +43,13 @@ security-domain = <0x1>;
 chip-epoch = <0x1>;
 secure-boot = <0x1>;
 crypto-hash-method = "sha2-384";
+
+// The form and the key of the certificates Apple signs with for this board. macOS 27's BootPolicy
+// makes no boot policy without them, so its installer stops; macOS 26 doesn't read them.
+secureboot-certificate-format = "x509";
+secureboot-key-scheme = "rsa4096";
+cryptex1-certificate-format = "x509";
+cryptex1-key-scheme = "rsa4096";
 use-ddi-secure-boot = <0x1>;            // the virtual Mac's approvals are signed below another certificate of Apple's than a Mac's
 allow-ap-nonce-retrieval;               // the installer reads boot-nonce back and ends without it
 
